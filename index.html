@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alarix FB | Social Ecosystem</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            /* Facebook Dark Theme Variables */
+            --bg-body: #18191a;
+            --bg-nav: #242526;
+            --bg-card: #242526;
+            --bg-input: #3a3b3c;
+            --bg-hover: #3a3b3c;
+            --text-main: #e4e6eb;
+            --text-muted: #b0b3b8;
+            --primary: #2d88ff; /* FB Blue */
+            --primary-soft: rgba(45, 136, 255, 0.2);
+            --danger: #f02849;
+            --green: #45bd62;
+            --border: #393a3b;
+            --shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            --nav-height: 56px;
+            --radius: 8px;
+            --round: 50%;
+        }
+
+        /* Light Mode Override */
+        body.light-mode {
+            --bg-body: #f0f2f5;
+            --bg-nav: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f0f2f5;
+            --bg-hover: #e4e6eb;
+            --text-main: #050505;
+            --text-muted: #65676b;
+            --border: #ced0d4;
+            --shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden; /* App-like scroll */
+            transition: background 0.2s;
+        }
+
+        /* --- Global Utilities --- */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { display: flex; flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+        .fw-bold { font-weight: 700; }
+        .text-sm { font-size: 0.813rem; }
+        .text-xs { font-size: 0.75rem; }
+        .w-full { width: 100%; }
+        .btn { border: none; cursor: pointer; border-radius: 6px; font-weight: 600; padding: 0 12px; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-primary { background: var(--primary); color: white; height: 36px; }
+        .btn-gray { background: var(--bg-input); color: var(--text-main); height: 36px; }
+        .btn-gray:hover { background: var(--bg-hover); }
+        .btn-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-input); color: var(--text-main); display: flex; align-items: center; justify-content: center; }
+        .btn-circle:hover { background: var(--bg-hover); }
+        .btn-text { background: none; color: var(--text-muted); padding: 8px; }
+        .btn-text:hover { background: var(--bg-hover); border-radius: 4px; }
+        
+        .avatar { object-fit: cover; border-radius: 50%; background: var(--bg-input); }
+        .avatar.sm { width: 32px; height: 32px; }
+        .avatar.md { width: 40px; height: 40px; }
+        .avatar.lg { width: 168px; height: 168px; border: 4px solid var(--bg-card); }
+        .avatar-group { display: flex; -space-x: 10px; }
+
+        /* --- Header (Top Nav) --- */
+        header {
+            height: var(--nav-height); background: var(--bg-nav); border-bottom: 1px solid var(--border);
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 0 16px; display: grid; grid-template-columns: 250px 1fr 250px;
+            box-shadow: var(--shadow);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 10px; }
+        .logo-btn { color: var(--primary); border: none; background: none; cursor: pointer; }
+        .search-bar {
+            background: var(--bg-input); height: 40px; border-radius: 20px; padding: 0 16px 0 40px;
+            border: none; color: var(--text-main); width: 100%; position: relative;
+        }
+        .search-wrapper { position: relative; width: 240px; }
+        .search-icon { position: absolute; left: 12px; top: 10px; color: var(--text-muted); width: 18px; }
+
+        .header-center { display: flex; justify-content: center; height: 100%; align-items: center; gap: 8px; }
+        .nav-tab {
+            height: 90%; width: 100px; max-width: 120px; display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; cursor: pointer; color: var(--text-muted); position: relative;
+        }
+        .nav-tab:hover { background: var(--bg-hover); }
+        .nav-tab.active { color: var(--primary); }
+        .nav-tab.active::after {
+            content: ''; position: absolute; bottom: -3px; width: 100%; height: 3px; background: var(--primary);
+        }
+
+        .header-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+
+        /* --- Main Layout --- */
+        .layout-grid {
+            display: grid; grid-template-columns: 280px 1fr 280px;
+            padding-top: var(--nav-height); height: 100%;
+            background: var(--bg-body);
+        }
+        
+        .sidebar { overflow-y: auto; padding: 16px 8px; height: 100%; }
+        .sidebar::-webkit-scrollbar { width: 8px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 4px; }
+        
+        .sidebar-link {
+            display: flex; align-items: center; gap: 12px; padding: 0 8px; height: 52px;
+            border-radius: 8px; cursor: pointer; color: var(--text-main); font-weight: 500;
+            text-decoration: none;
+        }
+        .sidebar-link:hover { background: var(--bg-hover); }
+        .sidebar-icon { width: 32px; height: 32px; color: var(--primary); }
+        
+        .main-feed {
+            overflow-y: auto; padding: 20px 40px; display: flex; flex-direction: column; align-items: center;
+        }
+        .feed-width { width: 100%; max-width: 680px; }
+
+        /* --- Stories --- */
+        .stories-container {
+            display: flex; gap: 8px; overflow-x: auto; padding-bottom: 16px; width: 100%;
+            margin-bottom: 16px;
+        }
+        .story-card {
+            min-width: 110px; height: 200px; background: var(--bg-card); border-radius: 12px;
+            position: relative; overflow: hidden; cursor: pointer; border: 1px solid var(--border);
+        }
+        .story-create { display: flex; flex-direction: column; }
+        .story-create img { height: 75%; object-fit: cover; }
+        .story-create .plus {
+            position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%);
+            background: var(--primary); color: white; border-radius: 50%; padding: 4px; border: 3px solid var(--bg-card);
+        }
+        .story-create span { position: absolute; bottom: 8px; width: 100%; text-align: center; font-size: 0.8rem; font-weight: 600; }
+        
+        .story-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .story-item:hover img { transform: scale(1.02); }
+        .story-avatar {
+            position: absolute; top: 12px; left: 12px; border: 3px solid var(--primary);
+            border-radius: 50%; width: 40px; height: 40px;
+        }
+        .story-name {
+            position: absolute; bottom: 8px; left: 8px; color: white; font-weight: 600; font-size: 0.85rem; text-shadow: 0 1px 2px black;
+        }
+
+        /* --- Create Post Box --- */
+        .create-post-card {
+            background: var(--bg-card); border-radius: var(--radius); padding: 12px 16px;
+            box-shadow: var(--shadow); margin-bottom: 20px; width: 100%;
+        }
+        .create-top { display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .fake-input {
+            background: var(--bg-input); border-radius: 20px; flex: 1; display: flex; align-items: center;
+            padding-left: 16px; cursor: pointer; color: var(--text-muted); font-size: 1.05rem;
+        }
+        .fake-input:hover { background: var(--bg-hover); }
+        
+        .create-actions { display: flex; justify-content: space-evenly; padding-top: 8px; }
+        .action-btn { flex: 1; border-radius: 8px; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-muted); cursor: pointer; font-weight: 500; }
+        .action-btn:hover { background: var(--bg-hover); }
+        
+        /* --- Post Card --- */
+        .post-card {
+            background: var(--bg-card); border-radius: var(--radius); box-shadow: var(--shadow);
+            margin-bottom: 20px; width: 100%; padding-bottom: 4px;
+        }
+        .post-header { padding: 12px 16px; display: flex; justify-content: space-between; }
+        .post-meta h4 { font-size: 0.95rem; margin-bottom: 2px; }
+        .post-meta h4:hover { text-decoration: underline; cursor: pointer; }
+        .post-meta span { font-size: 0.8rem; color: var(--text-muted); }
+        
+        .post-content { padding: 4px 16px 12px; font-size: 0.95rem; line-height: 1.5; }
+        .post-media { width: 100%; background: black; cursor: pointer; }
+        .post-media img { width: 100%; height: auto; display: block; max-height: 600px; object-fit: contain; }
+        .post-media video { width: 100%; display: block; max-height: 600px; }
+
+        .post-stats { padding: 10px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.9rem; }
+        .post-actions-bar { padding: 4px 16px; display: flex; gap: 4px; }
+        .post-act-btn { flex: 1; height: 36px; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+        .post-act-btn:hover { background: var(--bg-hover); }
+        .post-act-btn.active { color: var(--primary); }
+
+        /* --- Comments Section --- */
+        .comments-section { padding: 8px 16px; display: none; background: rgba(0,0,0,0.02); }
+        .comments-section.open { display: block; }
+        .comment-input-area { display: flex; gap: 8px; margin-bottom: 12px; }
+        .comment-input { flex: 1; background: var(--bg-input); border-radius: 18px; border: none; padding: 8px 12px; color: var(--text-main); }
+        .comment-item { display: flex; gap: 8px; margin-bottom: 8px; }
+        .comment-bubble { background: var(--bg-input); padding: 8px 12px; border-radius: 18px; display: inline-block; }
+        .comment-author { font-weight: 700; font-size: 0.8rem; display: block; cursor: pointer; }
+        .comment-text { font-size: 0.9rem; }
+
+        /* --- Reels View --- */
+        .reels-container {
+            height: calc(100vh - var(--nav-height)); width: 100%; max-width: 450px; margin: 0 auto;
+            overflow-y: scroll; scroll-snap-type: y mandatory;
+        }
+        .reel-item {
+            scroll-snap-align: start; height: calc(100vh - var(--nav-height) - 20px); 
+            background: #000; position: relative; margin-bottom: 20px; border-radius: 8px; overflow: hidden;
+        }
+        .reel-video { width: 100%; height: 100%; object-fit: cover; }
+        .reel-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0; padding: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .reel-actions { position: absolute; right: 10px; bottom: 100px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
+        .reel-btn { display: flex; flex-direction: column; align-items: center; color: white; gap: 5px; cursor: pointer; }
+
+        /* --- Profile View --- */
+        .profile-header { background: var(--bg-card); width: 100%; max-width: 940px; margin: 0 auto; box-shadow: var(--shadow); }
+        .cover-photo { height: 350px; background: linear-gradient(to right, #4facfe, #00f2fe); position: relative; border-radius: 0 0 8px 8px; }
+        .profile-details-container { padding: 0 30px 30px; position: relative; display: flex; flex-direction: column; }
+        .profile-pic-lg {
+            width: 168px; height: 168px; border-radius: 50%; border: 4px solid var(--bg-card);
+            margin-top: -90px; align-self: flex-start; object-fit: cover; background: white;
+        }
+        .profile-name-section { margin-top: 10px; }
+        .profile-name-section h1 { font-size: 2rem; font-weight: 700; }
+        .profile-nav { display: flex; gap: 4px; padding: 0 16px; border-top: 1px solid var(--border); margin-top: 20px; }
+        .p-nav-item { padding: 16px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; }
+        .p-nav-item.active { color: var(--primary); border-color: var(--primary); }
+
+        /* --- Modals --- */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .modal-box {
+            background: var(--bg-card); width: 500px; max-width: 95%; border-radius: var(--radius);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2); position: relative; display: flex; flex-direction: column;
+        }
+        .modal-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: center; position: relative; }
+        .modal-close { position: absolute; right: 16px; top: 12px; background: var(--bg-input); border-radius: 50%; padding: 8px; cursor: pointer; }
+        .modal-body { padding: 16px; max-height: 70vh; overflow-y: auto; }
+        .modal-footer { padding: 16px; display: flex; justify-content: flex-end; }
+
+        /* --- Responsive --- */
+        @media (max-width: 900px) {
+            .layout-grid { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            header { grid-template-columns: 1fr; padding: 0 10px; }
+            .header-center { display: none; }
+            .header-right { display: none; }
+            .mobile-nav { display: flex; position: fixed; bottom: 0; left:0; width: 100%; background: var(--bg-nav); height: 50px; justify-content: space-around; align-items: center; z-index: 1001; border-top: 1px solid var(--border); }
+        }
+        @media (min-width: 901px) { .mobile-nav { display: none; } }
+    </style>
+</head>
+<body>
+
+    <!-- Loading -->
+    <div id="app-loader" style="position:fixed; inset:0; background:var(--bg-body); z-index:5000; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+        <i data-lucide="facebook" style="width:60px; height:60px; color:var(--primary); fill:var(--primary);"></i>
+        <div style="margin-top:20px; font-weight:600; color:var(--text-muted);">From Alarix Meta</div>
+    </div>
+
+    <!-- Auth View -->
+    <div id="auth-view" class="hidden" style="height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg-body);">
+        <div style="text-align:center; width:350px;">
+            <i data-lucide="facebook" style="width:60px; height:60px; color:var(--primary); fill:var(--primary); margin-bottom:20px;"></i>
+            <div style="background:var(--bg-card); padding:20px; border-radius:8px; box-shadow:var(--shadow);">
+                <input type="email" id="email" placeholder="Email or Phone" style="width:100%; padding:12px; margin-bottom:10px; border-radius:6px; border:1px solid var(--border); background:var(--bg-input); color:var(--text-main);">
+                <input type="password" id="password" placeholder="Password" style="width:100%; padding:12px; margin-bottom:10px; border-radius:6px; border:1px solid var(--border); background:var(--bg-input); color:var(--text-main);">
+                <button id="login-btn" class="btn btn-primary w-full" style="font-size:1.1rem; height:45px;">Log In</button>
+                <div style="margin:15px 0; border-bottom:1px solid var(--border);"></div>
+                <button id="create-acc-btn" class="btn btn-green w-full" style="background:var(--green); color:white; height:45px;">Create New Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="hidden">
+        
+        <!-- Header -->
+        <header>
+            <div class="header-left">
+                <button class="logo-btn"><i data-lucide="facebook" style="width:40px; height:40px; fill:var(--primary);"></i></button>
+                <div class="search-wrapper">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" class="search-bar" placeholder="Search Alarix">
+                </div>
+            </div>
+            
+            <div class="header-center">
+                <div class="nav-tab active" data-target="home"><i data-lucide="home" style="width:28px; height:28px;"></i></div>
+                <div class="nav-tab" data-target="watch"><i data-lucide="tv" style="width:28px; height:28px;"></i></div>
+                <div class="nav-tab" data-target="marketplace"><i data-lucide="store" style="width:28px; height:28px;"></i></div>
+                <div class="nav-tab" data-target="groups"><i data-lucide="users" style="width:28px; height:28px;"></i></div>
+                <div class="nav-tab" data-target="gaming"><i data-lucide="gamepad-2" style="width:28px; height:28px;"></i></div>
+            </div>
+
+            <div class="header-right">
+                <button class="btn-circle" id="theme-btn"><i data-lucide="moon"></i></button>
+                <button class="btn-circle"><i data-lucide="grid"></i></button>
+                <button class="btn-circle"><i data-lucide="message-circle"></i></button>
+                <button class="btn-circle"><i data-lucide="bell"></i></button>
+                <img src="" id="header-avatar" class="avatar md" style="cursor:pointer;">
+            </div>
+        </header>
+
+        <!-- Layout -->
+        <div class="layout-grid">
+            
+            <!-- Left Sidebar -->
+            <aside class="sidebar">
+                <a class="sidebar-link" id="nav-profile">
+                    <img src="" id="sidebar-avatar" class="avatar sm">
+                    <span id="sidebar-username">Username</span>
+                </a>
+                <a class="sidebar-link" data-target="home"><i data-lucide="users" class="sidebar-icon" style="color: #42b72a;"></i> Friends</a>
+                <a class="sidebar-link" data-target="groups"><i data-lucide="users-2" class="sidebar-icon" style="color: var(--primary);"></i> Groups</a>
+                <a class="sidebar-link" data-target="marketplace"><i data-lucide="store" class="sidebar-icon" style="color: var(--primary);"></i> Marketplace</a>
+                <a class="sidebar-link" data-target="watch"><i data-lucide="tv" class="sidebar-icon" style="color: #1877f2;"></i> Watch</a>
+                <div style="border-bottom:1px solid var(--border); margin: 8px 0;"></div>
+                <div style="padding:0 8px; color:var(--text-muted); font-weight:600; margin-bottom:8px;">Your Shortcuts</div>
+                <a class="sidebar-link"><img src="https://ui-avatars.com/api/?name=JS" class="avatar sm" style="border-radius:6px;"> JS Developers Group</a>
+                <a class="sidebar-link"><img src="https://ui-avatars.com/api/?name=Gaming" class="avatar sm" style="border-radius:6px;"> Gaming Lounge</a>
+                <button class="btn w-full btn-gray" style="margin-top:auto;" id="logout-btn"><i data-lucide="log-out"></i> Log Out</button>
+            </aside>
+
+            <!-- Center Feed / Content -->
+            <main class="main-feed" id="router-view">
+                <!-- Content Injected via JS -->
+            </main>
+
+            <!-- Right Sidebar -->
+            <aside class="sidebar">
+                <div style="padding:0 8px; color:var(--text-muted); font-weight:600; margin-bottom:10px;">Sponsored</div>
+                <div class="sidebar-link" style="height:auto; align-items:flex-start;">
+                    <div style="width:100px; height:100px; background:#333; border-radius:8px; margin-right:10px;"></div>
+                    <div>
+                        <div style="font-weight:600;">Best Coding Bootcamps</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">alarix-ads.com</div>
+                    </div>
+                </div>
+                <div style="border-bottom:1px solid var(--border); margin: 15px 0;"></div>
+                <div style="padding:0 8px; color:var(--text-muted); font-weight:600; display:flex; justify-content:space-between;">
+                    <span>Contacts</span>
+                    <i data-lucide="search" style="width:16px;"></i>
+                </div>
+                <!-- Contacts List -->
+                <div id="contacts-list"></div>
+            </aside>
+        </div>
+
+        <!-- Mobile Nav -->
+        <div class="mobile-nav">
+            <div class="nav-tab active" data-target="home"><i data-lucide="home"></i></div>
+            <div class="nav-tab" data-target="watch"><i data-lucide="tv"></i></div>
+            <div class="nav-tab" data-target="marketplace"><i data-lucide="store"></i></div>
+            <div class="nav-tab" data-target="groups"><i data-lucide="users"></i></div>
+            <div class="nav-tab" data-target="menu"><i data-lucide="menu"></i></div>
+        </div>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div id="create-modal" class="modal hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="fw-bold" style="font-size:1.2rem;">Create Post</h3>
+                <div class="modal-close" id="close-create"><i data-lucide="x"></i></div>
+            </div>
+            <div class="modal-body">
+                <div class="flex items-center gap-2" style="margin-bottom:15px;">
+                    <img id="modal-avatar" src="" class="avatar md">
+                    <div>
+                        <div class="fw-bold" id="modal-username">User</div>
+                        <div style="background:var(--bg-input); padding:2px 8px; border-radius:4px; font-size:0.75rem; display:inline-flex; align-items:center; gap:4px;">
+                            <i data-lucide="globe" style="width:12px;"></i> Public
+                        </div>
+                    </div>
+                </div>
+                <textarea id="post-text" placeholder="What's on your mind?" style="width:100%; background:transparent; border:none; color:var(--text-main); font-size:1.2rem; resize:none; min-height:100px;"></textarea>
+                
+                <!-- Media Preview -->
+                <div id="media-preview" style="border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:10px; display:none; position:relative;">
+                    <button id="remove-media" style="position:absolute; top:5px; right:5px; background:white; color:black; border:none; border-radius:50%; padding:4px; cursor:pointer;"><i data-lucide="x"></i></button>
+                    <img id="img-preview" style="width:100%; max-height:200px; object-fit:contain; display:none;">
+                    <video id="vid-preview" style="width:100%; max-height:200px; display:none;" controls></video>
+                </div>
+
+                <div style="border:1px solid var(--border); border-radius:8px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                    <span class="fw-bold text-sm">Add to your post</span>
+                    <div class="flex gap-2">
+                        <label for="file-upload" class="cursor-pointer"><i data-lucide="image" style="color:#45bd62; cursor:pointer;"></i></label>
+                        <i data-lucide="user-plus" style="color:#1877f2;"></i>
+                        <i data-lucide="smile" style="color:#f7b928;"></i>
+                        <i data-lucide="map-pin" style="color:#f02849;"></i>
+                        <input type="file" id="file-upload" hidden accept="image/*,video/*">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="submit-post" class="btn btn-primary w-full disabled" disabled>Post</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getDatabase, ref, push, set, onValue, update, remove, get, child } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+        import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js";
+
+        // --- Configuration ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyA3D_1IRdpPB_2rmF5rtGqvJ1EXFNF2zxc",
+            authDomain: "alarix-61e90.firebaseapp.com",
+            databaseURL: "https://alarix-61e90-default-rtdb.firebaseio.com",
+            projectId: "alarix-61e90",
+            storageBucket: "alarix-61e90.firebasestorage.app",
+            messagingSenderId: "747193234958",
+            appId: "1:747193234958:web:c69501009d5950b63d6e5f",
+            measurementId: "G-DV5XBRC8L1"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const storage = getStorage(app);
+
+        // --- State Management (Local First) ---
+        const store = {
+            user: JSON.parse(localStorage.getItem('alarix_user')) || null,
+            posts: JSON.parse(localStorage.getItem('alarix_posts')) || {},
+            theme: localStorage.getItem('alarix_theme') || 'dark',
+            view: 'home',
+            contacts: [
+                {name: "Mark Zuck", status: "online"},
+                {name: "Elon Musk", status: "offline"},
+                {name: "Bill Gates", status: "online"}
+            ]
+        };
+
+        const DOM = {
+            loader: document.getElementById('app-loader'),
+            authView: document.getElementById('auth-view'),
+            mainApp: document.getElementById('main-app'),
+            router: document.getElementById('router-view'),
+            createModal: document.getElementById('create-modal'),
+            navTabs: document.querySelectorAll('.nav-tab, .sidebar-link'),
+            fileInput: document.getElementById('file-upload')
+        };
+
+        // --- Core Functions ---
+
+        const init = () => {
+            applyTheme();
+            lucide.createIcons();
+            
+            // Generate dummy contacts
+            const contactHTML = store.contacts.map(c => `
+                <div class="sidebar-link">
+                    <div style="position:relative;">
+                        <img src="https://ui-avatars.com/api/?name=${c.name}&background=random" class="avatar sm">
+                        <div style="position:absolute; bottom:0; right:0; width:10px; height:10px; border-radius:50%; border:2px solid var(--bg-card); background:${c.status === 'online' ? '#31a24c' : 'gray'};"></div>
+                    </div>
+                    <span>${c.name}</span>
+                </div>
+            `).join('');
+            document.getElementById('contacts-list').innerHTML = contactHTML;
+        };
+
+        const applyTheme = () => {
+            if(store.theme === 'light') document.body.classList.add('light-mode');
+            else document.body.classList.remove('light-mode');
+        };
+
+        const saveLocal = (key, data) => {
+            localStorage.setItem(key, JSON.stringify(data));
+        };
+
+        // --- Sync Logic (Local <-> Firebase) ---
+        
+        const syncPosts = () => {
+            // Listener for Realtime Updates
+            const postsRef = ref(db, 'posts');
+            onValue(postsRef, (snapshot) => {
+                const data = snapshot.val();
+                if(data) {
+                    store.posts = data;
+                    saveLocal('alarix_posts', data); // Cache locally
+                    if(store.view === 'home' || store.view.startsWith('profile')) renderView(store.view);
+                }
+            });
+        };
+
+        // --- Routing & Rendering ---
+
+        const renderView = async (viewName, param = null) => {
+            store.view = viewName;
+            DOM.router.innerHTML = '';
+            
+            // Highlight Nav
+            document.querySelectorAll('.nav-tab').forEach(el => {
+                el.classList.toggle('active', el.dataset.target === viewName);
+            });
+
+            if(viewName === 'home') {
+                renderHome();
+            } else if (viewName === 'watch') {
+                renderWatch();
+            } else if (viewName === 'profile') {
+                await renderProfile(param || store.user.uid);
+            } else if (viewName === 'groups') {
+                DOM.router.innerHTML = `<h2 style="padding:20px;">Groups feature coming soon...</h2>`;
+            } else if (viewName === 'marketplace') {
+                DOM.router.innerHTML = `<h2 style="padding:20px;">Marketplace feature coming soon...</h2>`;
+            }
+            lucide.createIcons();
+        };
+
+        const renderHome = () => {
+            let html = `
+                <div class="feed-width">
+                    <!-- Stories -->
+                    <div class="stories-container">
+                        <div class="story-card story-create">
+                            <img src="${store.user.photoURL}" alt="Me">
+                            <div class="plus"><i data-lucide="plus" style="width:16px; height:16px;"></i></div>
+                            <span>Create Story</span>
+                        </div>
+                        ${[1,2,3,4].map(i => `
+                            <div class="story-card story-item">
+                                <img src="https://picsum.photos/200/300?random=${i}">
+                                <img src="https://ui-avatars.com/api/?background=random&name=User${i}" class="story-avatar">
+                                <span class="story-name">Friend ${i}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Create Post Trigger -->
+                    <div class="create-post-card">
+                        <div class="create-top">
+                            <img src="${store.user.photoURL}" class="avatar md">
+                            <div class="fake-input" id="open-create-modal">What's on your mind, ${store.user.displayName.split(' ')[0]}?</div>
+                        </div>
+                        <div class="create-actions">
+                            <div class="action-btn"><i data-lucide="video" style="color:#f02849;"></i> Live Video</div>
+                            <div class="action-btn" id="trigger-photo"><i data-lucide="image" style="color:#45bd62;"></i> Photo/Video</div>
+                            <div class="action-btn"><i data-lucide="smile" style="color:#f7b928;"></i> Feeling</div>
+                        </div>
+                    </div>
+
+                    <!-- Posts Feed -->
+                    <div id="feed-stream"></div>
+                </div>
+            `;
+            DOM.router.innerHTML = html;
+            
+            // Attach Events
+            document.getElementById('open-create-modal').onclick = () => {
+                DOM.createModal.classList.remove('hidden');
+                document.getElementById('post-text').focus();
+            };
+            document.getElementById('trigger-photo').onclick = () => {
+                 DOM.createModal.classList.remove('hidden');
+                 DOM.fileInput.click();
+            };
+
+            renderPostsContainer('feed-stream');
+        };
+
+        const renderWatch = () => {
+            // Filter posts for video type only
+            const posts = Object.entries(store.posts).filter(([k,v]) => v.mediaType === 'video').reverse();
+            
+            let html = `<div class="reels-container">`;
+            if(posts.length === 0) html += `<div style="text-align:center; padding:50px;">No videos found. Be the first to upload!</div>`;
+            
+            posts.forEach(([id, post]) => {
+                html += `
+                    <div class="reel-item">
+                        <video class="reel-video" src="${post.mediaUrl}" loop autoplay muted onclick="this.muted=!this.muted"></video>
+                        <div class="reel-overlay">
+                            <div class="flex items-center gap-2">
+                                <img src="${post.avatar}" class="avatar md">
+                                <span class="fw-bold text-white">${post.author}</span>
+                                <button class="btn btn-primary text-xs" style="height:24px;">Follow</button>
+                            </div>
+                            <p class="text-white">${post.text}</p>
+                        </div>
+                        <div class="reel-actions">
+                            <div class="reel-btn like-btn" data-id="${id}">
+                                <i data-lucide="heart" fill="${post.likes && post.likes[store.user.uid] ? 'var(--danger)' : 'none'}" stroke="${post.likes && post.likes[store.user.uid] ? 'none' : 'currentColor'}"></i>
+                                <span>${post.likeCount || 0}</span>
+                            </div>
+                            <div class="reel-btn comment-trigger" data-id="${id}">
+                                <i data-lucide="message-circle"></i>
+                                <span>${post.commentCount || 0}</span>
+                            </div>
+                            <div class="reel-btn share-trigger" data-id="${id}">
+                                <i data-lucide="share-2"></i>
+                                <span>Share</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            DOM.router.innerHTML = html;
+            attachPostActions();
+        };
+
+        const renderProfile = async (uid) => {
+            // Fetch fresh user data
+            let userData = { displayName: "User", photoURL: "", bio: "No bio." };
+            try {
+                const snap = await get(ref(db, `users/${uid}`));
+                if(snap.exists()) userData = snap.val();
+            } catch(e) { console.error(e); }
+
+            const isMe = uid === store.user.uid;
+
+            let html = `
+                <div class="profile-header">
+                    <div class="cover-photo">
+                        ${isMe ? `<button class="btn btn-gray" style="position:absolute; bottom:16px; right:16px;"><i data-lucide="camera"></i> Edit Cover</button>` : ''}
+                    </div>
+                    <div class="profile-details-container">
+                        <div class="flex justify-between items-end">
+                            <img src="${userData.photoURL}" class="profile-pic-lg">
+                            <div style="margin-bottom:10px; display:flex; gap:10px;">
+                                ${isMe ? `
+                                    <button class="btn btn-gray"><i data-lucide="pen"></i> Edit Profile</button>
+                                    <button class="btn btn-gray" id="profile-settings-btn"><i data-lucide="settings"></i> Settings</button>
+                                ` : `
+                                    <button class="btn btn-primary"><i data-lucide="user-plus"></i> Add Friend</button>
+                                    <button class="btn btn-gray"><i data-lucide="message-circle"></i> Message</button>
+                                `}
+                            </div>
+                        </div>
+                        <div class="profile-name-section">
+                            <h1>${userData.displayName}</h1>
+                            <p class="text-muted fw-bold">1.2K Friends</p>
+                            <div class="avatar-group" style="margin-top:8px;">
+                                ${[1,2,3].map(i => `<img src="https://ui-avatars.com/api/?background=random&name=${i}" class="avatar sm" style="border:2px solid var(--bg-card)">`).join('')}
+                            </div>
+                        </div>
+                        <div class="profile-nav">
+                            <div class="p-nav-item active">Posts</div>
+                            <div class="p-nav-item">About</div>
+                            <div class="p-nav-item">Friends</div>
+                            <div class="p-nav-item">Photos</div>
+                            <div class="p-nav-item">Videos</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="feed-width" style="margin: 20px auto;" id="profile-feed"></div>
+            `;
+            DOM.router.innerHTML = html;
+            
+            // Filter Posts
+            renderPostsContainer('profile-feed', (post) => post.uid === uid);
+            
+            if(isMe) {
+                document.getElementById('profile-settings-btn').onclick = () => {
+                    const newName = prompt("Edit Display Name:", store.user.displayName);
+                    if(newName) {
+                        update(ref(db, `users/${uid}`), { displayName: newName });
+                        store.user.displayName = newName;
+                        saveLocal('alarix_user', store.user);
+                        renderProfile(uid);
+                    }
+                };
+            }
+        };
+
+        const renderPostsContainer = (containerId, filterFn = null) => {
+            const container = document.getElementById(containerId);
+            const rawPosts = Object.entries(store.posts).reverse();
+            const posts = filterFn ? rawPosts.filter(([k,v]) => filterFn(v)) : rawPosts;
+
+            if(posts.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); background:var(--bg-card); border-radius:8px;">No posts available.</div>`;
+                return;
+            }
+
+            container.innerHTML = posts.map(([id, post]) => {
+                const isLiked = post.likes && post.likes[store.user.uid];
+                const date = new Date(post.timestamp).toLocaleString();
+                
+                // Comments HTML Generation
+                let commentsHTML = '';
+                if(post.comments) {
+                    Object.values(post.comments).forEach(c => {
+                        commentsHTML += `
+                            <div class="comment-item">
+                                <img src="${c.avatar}" class="avatar sm">
+                                <div class="comment-bubble">
+                                    <span class="comment-author">${c.author}</span>
+                                    <span class="comment-text">${c.text}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                return `
+                <div class="post-card" id="post-${id}">
+                    <div class="post-header">
+                        <div class="flex items-center gap-2">
+                            <img src="${post.avatar}" class="avatar md cursor-pointer" onclick="window.location.hash='#profile/${post.uid}'">
+                            <div class="post-meta">
+                                <h4 onclick="window.dispatchProfile('${post.uid}')">${post.author}</h4>
+                                <span>${date} · <i data-lucide="globe" style="width:12px;"></i></span>
+                            </div>
+                        </div>
+                        <button class="btn-circle"><i data-lucide="more-horizontal"></i></button>
+                    </div>
+                    <div class="post-content">${post.text}</div>
+                    ${post.mediaUrl ? `
+                        <div class="post-media">
+                            ${post.mediaType === 'video' 
+                                ? `<video controls src="${post.mediaUrl}"></video>` 
+                                : `<img src="${post.mediaUrl}">`
+                            }
+                        </div>
+                    ` : ''}
+                    <div class="post-stats">
+                        <div class="flex items-center gap-2">
+                            <div style="background:var(--primary); border-radius:50%; padding:4px; display:flex;"><i data-lucide="thumbs-up" style="width:12px; height:12px; color:white; fill:white;"></i></div>
+                            <span id="like-count-${id}">${post.likeCount || 0}</span>
+                        </div>
+                        <div>
+                            <span>${post.commentCount || 0} comments</span> · <span>${Math.floor(Math.random()*50)} shares</span>
+                        </div>
+                    </div>
+                    <div class="post-actions-bar">
+                        <div class="post-act-btn like-btn ${isLiked ? 'active' : ''}" data-id="${id}">
+                            <i data-lucide="thumbs-up"></i> Like
+                        </div>
+                        <div class="post-act-btn comment-trigger" data-id="${id}">
+                            <i data-lucide="message-circle"></i> Comment
+                        </div>
+                        <div class="post-act-btn share-trigger" data-id="${id}">
+                            <i data-lucide="share-2"></i> Share
+                        </div>
+                    </div>
+                    <!-- Comment Section -->
+                    <div class="comments-section" id="comments-${id}">
+                        <div style="max-height:200px; overflow-y:auto; margin-bottom:10px;" id="comment-list-${id}">
+                            ${commentsHTML}
+                        </div>
+                        <div class="comment-input-area">
+                            <img src="${store.user.photoURL}" class="avatar sm">
+                            <input type="text" class="comment-input" placeholder="Write a comment..." data-id="${id}">
+                            <button class="btn-circle send-comment" data-id="${id}"><i data-lucide="send" style="width:16px;"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+            
+            // Re-attach listeners specifically for this batch
+            attachPostActions();
+            
+            // Handle Profile Clicks hack
+            window.dispatchProfile = (uid) => renderView('profile', uid);
+        };
+
+        const attachPostActions = () => {
+            // Like
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.onclick = async () => {
+                    const pid = btn.dataset.id;
+                    const uid = store.user.uid;
+                    const postRef = ref(db, `posts/${pid}`);
+                    
+                    const snap = await get(postRef);
+                    if(snap.exists()) {
+                        let p = snap.val();
+                        let likes = p.likes || {};
+                        if(likes[uid]) {
+                            delete likes[uid];
+                            p.likeCount--;
+                            btn.classList.remove('active');
+                        } else {
+                            likes[uid] = true;
+                            p.likeCount++;
+                            btn.classList.add('active');
+                        }
+                        update(postRef, { likes, likeCount: p.likeCount });
+                    }
+                };
+            });
+
+            // Toggle Comment Section
+            document.querySelectorAll('.comment-trigger').forEach(btn => {
+                btn.onclick = () => {
+                    const sec = document.getElementById(`comments-${btn.dataset.id}`);
+                    sec.classList.toggle('open');
+                };
+            });
+
+            // Post Comment
+            document.querySelectorAll('.send-comment').forEach(btn => {
+                btn.onclick = () => handleComment(btn.dataset.id);
+            });
+            document.querySelectorAll('.comment-input').forEach(inp => {
+                inp.onkeypress = (e) => {
+                    if(e.key === 'Enter') handleComment(inp.dataset.id);
+                }
+            });
+
+            // Share
+            document.querySelectorAll('.share-trigger').forEach(btn => {
+                btn.onclick = async () => {
+                    const pid = btn.dataset.id;
+                    const url = window.location.href;
+                    if(navigator.share) {
+                        try {
+                            await navigator.share({ title: 'Alarix Post', text: 'Check this out!', url: url });
+                        } catch(err) { console.log(err); }
+                    } else {
+                        alert("Link copied to clipboard!");
+                    }
+                };
+            });
+            lucide.createIcons();
+        };
+
+        const handleComment = async (pid) => {
+            const input = document.querySelector(`.comment-input[data-id="${pid}"]`);
+            const text = input.value.trim();
+            if(!text) return;
+
+            const postRef = ref(db, `posts/${pid}`);
+            const newCommentRef = push(child(postRef, 'comments'));
+            
+            // Optimistic UI update could happen here, but we wait for sync for simplicity in this size
+            await set(newCommentRef, {
+                uid: store.user.uid,
+                author: store.user.displayName,
+                avatar: store.user.photoURL,
+                text: text,
+                timestamp: Date.now()
+            });
+
+            // Update count
+            const snap = await get(child(postRef, 'commentCount'));
+            let count = snap.val() || 0;
+            update(postRef, { commentCount: count + 1 });
+            
+            input.value = '';
+        };
+
+        // --- Post Creation Logic ---
+
+        let selectedFile = null;
+
+        DOM.fileInput.onchange = (e) => {
+            selectedFile = e.target.files[0];
+            const previewBox = document.getElementById('media-preview');
+            const imgPrev = document.getElementById('img-preview');
+            const vidPrev = document.getElementById('vid-preview');
+            const btn = document.getElementById('submit-post');
+
+            if (selectedFile) {
+                previewBox.style.display = 'block';
+                const url = URL.createObjectURL(selectedFile);
+                if (selectedFile.type.startsWith('image')) {
+                    imgPrev.src = url; imgPrev.style.display = 'block'; vidPrev.style.display = 'none';
+                } else {
+                    vidPrev.src = url; vidPrev.style.display = 'block'; imgPrev.style.display = 'none';
+                }
+                btn.disabled = false;
+                btn.classList.remove('disabled');
+            }
+        };
+
+        document.getElementById('post-text').oninput = (e) => {
+            const btn = document.getElementById('submit-post');
+            if(e.target.value.trim().length > 0 || selectedFile) {
+                btn.disabled = false; btn.classList.remove('disabled');
+            } else {
+                btn.disabled = true; btn.classList.add('disabled');
+            }
+        };
+
+        document.getElementById('remove-media').onclick = () => {
+            selectedFile = null;
+            document.getElementById('media-preview').style.display = 'none';
+            DOM.fileInput.value = '';
+        };
+
+        document.getElementById('submit-post').onclick = async () => {
+            const text = document.getElementById('post-text').value;
+            const btn = document.getElementById('submit-post');
+            
+            btn.innerHTML = 'Posting...';
+            
+            let mediaUrl = null;
+            let mediaType = null;
+
+            if (selectedFile) {
+                const fileRef = sRef(storage, `uploads/${Date.now()}_${selectedFile.name}`);
+                await uploadBytes(fileRef, selectedFile);
+                mediaUrl = await getDownloadURL(fileRef);
+                mediaType = selectedFile.type.startsWith('image') ? 'image' : 'video';
+            }
+
+            const newPost = {
+                uid: store.user.uid,
+                author: store.user.displayName,
+                avatar: store.user.photoURL,
+                text: text,
+                mediaUrl: mediaUrl,
+                mediaType: mediaType,
+                timestamp: Date.now(),
+                likeCount: 0,
+                commentCount: 0
+            };
+
+            await push(ref(db, 'posts'), newPost);
+
+            // Cleanup
+            DOM.createModal.classList.add('hidden');
+            document.getElementById('post-text').value = '';
+            document.getElementById('remove-media').click();
+            btn.innerHTML = 'Post';
+        };
+
+        document.getElementById('close-create').onclick = () => DOM.createModal.classList.add('hidden');
+
+        // --- Auth Listeners ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                DOM.loader.style.display = 'none';
+                DOM.authView.classList.add('hidden');
+                DOM.mainApp.classList.remove('hidden');
+
+                // Get extended details
+                const snap = await get(ref(db, `users/${user.uid}`));
+                const dbUser = snap.val();
+
+                store.user = {
+                    uid: user.uid,
+                    email: user.email,
+                    displayName: dbUser?.displayName || user.email.split('@')[0],
+                    photoURL: dbUser?.photoURL || `https://ui-avatars.com/api/?name=${user.email}&background=0D8ABC&color=fff`
+                };
+                
+                saveLocal('alarix_user', store.user);
+                
+                // Update UI elements
+                document.getElementById('header-avatar').src = store.user.photoURL;
+                document.getElementById('sidebar-avatar').src = store.user.photoURL;
+                document.getElementById('modal-avatar').src = store.user.photoURL;
+                document.getElementById('sidebar-username').textContent = store.user.displayName;
+                document.getElementById('modal-username').textContent = store.user.displayName;
+
+                document.getElementById('nav-profile').onclick = () => renderView('profile');
+
+                syncPosts();
+                renderView('home');
+            } else {
+                DOM.loader.style.display = 'none';
+                DOM.mainApp.classList.add('hidden');
+                DOM.authView.classList.remove('hidden');
+            }
+        });
+
+        // Auth Buttons
+        document.getElementById('login-btn').onclick = () => {
+            const e = document.getElementById('email').value;
+            const p = document.getElementById('password').value;
+            signInWithEmailAndPassword(auth, e, p).catch(err => alert(err.message));
+        };
+        
+        document.getElementById('create-acc-btn').onclick = () => {
+            const e = document.getElementById('email').value;
+            const p = document.getElementById('password').value;
+            if(!e || !p) return alert("Enter email and password");
+            createUserWithEmailAndPassword(auth, e, p).then((cred) => {
+                set(ref(db, `users/${cred.user.uid}`), {
+                    email: e,
+                    displayName: e.split('@')[0],
+                    photoURL: `https://ui-avatars.com/api/?name=${e}&background=random`
+                });
+            }).catch(err => alert(err.message));
+        };
+
+        document.getElementById('logout-btn').onclick = () => signOut(auth);
+
+        // --- Nav Listeners ---
+        DOM.navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                if(tab.dataset.target) renderView(tab.dataset.target);
+            });
+        });
+
+        document.getElementById('theme-btn').onclick = () => {
+            store.theme = store.theme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('alarix_theme', store.theme);
+            applyTheme();
+        };
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
